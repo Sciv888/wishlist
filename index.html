@@ -13,12 +13,17 @@
       --border: #e1e4e8;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #a7f3d0;
       --note-bg: #fffbeb;
       --note-border: #f59e0b;
       --note-text: #92400e;
       --anti-bg: #fef2f2;
       --anti-border: #fecaca;
       --anti-accent: #dc2626;
+      --badge-bg: #eef2f6;
+      --badge-text: #475569;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
 
@@ -31,12 +36,17 @@
         --border: #30363d;
         --accent: #58a6ff;
         --accent-soft: #1f2937;
+        --ok-bg: #102a22;
+        --ok-text: #34d399;
+        --ok-border: #065f46;
         --note-bg: #272012;
         --note-border: #d97706;
         --note-text: #fcd34d;
         --anti-bg: #251517;
         --anti-border: #5c2428;
         --anti-accent: #f87171;
+        --badge-bg: #21262d;
+        --badge-text: #9ca3af;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
       }
     }
@@ -81,28 +91,56 @@
       color: var(--text);
     }
 
-    .toolbar {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    button.reset-btn {
-      background: transparent;
+    .mode-banner {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: var(--accent-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    button.reset-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .mode-banner.spoiler-guard {
+      background: var(--note-bg);
+      border-color: var(--note-border);
+      color: var(--note-text);
+    }
+
+    .mode-banner.guest-active {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
 
     section.card {
@@ -135,7 +173,6 @@
       font-size: 1.05rem;
       font-weight: 600;
       color: var(--muted);
-      text-transform: none;
     }
 
     h2 + h3 {
@@ -191,6 +228,23 @@
       background-color: var(--accent-soft);
     }
 
+    /* В режиме именинника скрываем чекбоксы, чтобы не было спойлеров */
+    body.owner-mode ul.checklist input[type="checkbox"] {
+      display: none;
+    }
+
+    body.owner-mode ul.checklist label {
+      cursor: default;
+      padding-left: 4px;
+    }
+
+    body.owner-mode ul.checklist label::before {
+      content: "•";
+      color: var(--muted);
+      font-weight: bold;
+      margin-right: 2px;
+    }
+
     ul.checklist input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
@@ -223,9 +277,43 @@
       transform: rotate(45deg);
     }
 
-    ul.checklist input[type="checkbox"]:checked + span {
+    ul.checklist input[type="checkbox"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: var(--muted);
+      border-color: var(--muted);
+    }
+
+    ul.checklist label.is-locked {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    ul.checklist label.is-locked:hover {
+      background-color: transparent;
+    }
+
+    ul.checklist input[type="checkbox"].strike:checked + .item-text {
       text-decoration: line-through;
       color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      vertical-align: middle;
+    }
+
+    .badge.mine {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
     }
 
     ul.plain-list {
@@ -263,27 +351,25 @@
     }
   </style>
 </head>
-<body>
+<body class="owner-mode">
   <div class="container">
     <header class="intro">
       <h1>Мой вишлист</h1>
       <p>+реп за красивую кастомную упаковку, хендмейд и т. п.</p>
       <p>Если вы очень крутые и креативно мыслите, можно дарить даже то, чего здесь нет :&gt;</p>
-      <div class="toolbar">
-        <button type="button" class="reset-btn" id="reset-checks">Сбросить отметки</button>
-      </div>
+      <div id="mode-banner-container"></div>
     </header>
 
     <section class="card">
       <h2>Универсальное и беспроигрышное</h2>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-1"><span>деньги</span></label></li>
-        <li><label><input type="checkbox" data-id="item-2"><span>сертификат Ozon</span></label></li>
-        <li><label><input type="checkbox" data-id="item-3"><span>пополнение Steam</span></label></li>
-        <li><label><input type="checkbox" data-id="item-4"><span>свечи (ароматические, формовые, эзотерические, кокосовые в скорлупе, в ракушке, наборы с кристаллами, авторские свечи ручной работы от локальных мастеров)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-5"><span>набор качественных мягких полотенец</span></label></li>
-        <li><label><input type="checkbox" data-id="item-6"><span>сертификат к стоматологу</span></label></li>
-        <li><label><input type="checkbox" data-id="item-7"><span>ДНК-тест (на происхождение и предрасположенности)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-1" data-multi="true"><span class="item-text">деньги</span></label></li>
+        <li><label><input type="checkbox" data-id="item-2" data-multi="true"><span class="item-text">сертификат Ozon</span></label></li>
+        <li><label><input type="checkbox" data-id="item-3" data-multi="true"><span class="item-text">пополнение Steam</span></label></li>
+        <li><label><input type="checkbox" data-id="item-4" data-multi="true"><span class="item-text">свечи (ароматические, формовые, эзотерические, кокосовые в скорлупе, в ракушке, наборы с кристаллами, авторские свечи ручной работы от локальных мастеров)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-5"><span class="item-text">набор качественных мягких полотенец</span></label></li>
+        <li><label><input type="checkbox" data-id="item-6"><span class="item-text">сертификат к стоматологу</span></label></li>
+        <li><label><input type="checkbox" data-id="item-7"><span class="item-text">ДНК-тест (на происхождение и предрасположенности)</span></label></li>
       </ul>
     </section>
 
@@ -292,22 +378,22 @@
 
       <h3>Техника и быт</h3>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-8"><span>фотоаппарат мгновенной печати</span></label></li>
-        <li><label><input type="checkbox" data-id="item-9"><span>карманный фотопринтер (<em>Instax</em> или <em>Xiaomi Mi</em> на клейкой бумаге)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-10"><span>умный будильник с эффектом рассвета</span></label></li>
-        <li><label><input type="checkbox" data-id="item-11"><span>аэрогриль</span></label></li>
-        <li><label><input type="checkbox" data-id="item-12"><span>электромассажер (для шеи, ног, лица)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-13"><span>ирригатор</span></label></li>
-        <li><label><input type="checkbox" data-id="item-14"><span>кнопка с записью звукового эффекта</span></label></li>
+        <li><label><input type="checkbox" data-id="item-8"><span class="item-text">фотоаппарат мгновенной печати</span></label></li>
+        <li><label><input type="checkbox" data-id="item-9"><span class="item-text">карманный фотопринтер (<em>Instax</em> или <em>Xiaomi Mi</em> на клейкой бумаге)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-10"><span class="item-text">умный будильник с эффектом рассвета</span></label></li>
+        <li><label><input type="checkbox" data-id="item-11"><span class="item-text">аэрогриль</span></label></li>
+        <li><label><input type="checkbox" data-id="item-12"><span class="item-text">электромассажер (для шеи, ног, лица)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-13"><span class="item-text">ирригатор</span></label></li>
+        <li><label><input type="checkbox" data-id="item-14"><span class="item-text">кнопка с записью звукового эффекта</span></label></li>
       </ul>
 
       <h3>Хобби и коллекционка</h3>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-15"><span>шарф Пуффендуй</span></label></li>
-        <li><label><input type="checkbox" data-id="item-16"><span>интерактивное иллюстрированное издание Гарри Поттера с оригами</span></label></li>
-        <li><label><input type="checkbox" data-id="item-17"><span>что-то из магазина "Синичкино гнездо", если вам пофиг на оверпрайс <a href="https://vk.com/market/product/kaltsifer-svetodiodny-nochnik-vysota-10-sm-203518930-7584568?ref_source=community_goods&amp;screen=market&amp;with_group_header=1" target="_blank" rel="noopener noreferrer">(пример)</a></span></label></li>
-        <li><label><input type="checkbox" data-id="item-18"><span>румбокс с куполом от пыли</span></label></li>
-        <li><label><input type="checkbox" data-id="item-19"><span>набор для изготовления свечей</span></label></li>
+        <li><label><input type="checkbox" data-id="item-15"><span class="item-text">шарф Пуффендуй</span></label></li>
+        <li><label><input type="checkbox" data-id="item-16"><span class="item-text">интерактивное иллюстрированное издание Гарри Поттера с оригами</span></label></li>
+        <li><label><input type="checkbox" data-id="item-17"><span class="item-text">что-то из магазина "Синичкино гнездо", если вам пофиг на оверпрайс <a href="https://vk.com/market/product/kaltsifer-svetodiodny-nochnik-vysota-10-sm-203518930-7584568?ref_source=community_goods&amp;screen=market&amp;with_group_header=1" target="_blank" rel="noopener noreferrer">(пример)</a></span></label></li>
+        <li><label><input type="checkbox" data-id="item-18"><span class="item-text">румбокс с куполом от пыли</span></label></li>
+        <li><label><input type="checkbox" data-id="item-19"><span class="item-text">набор для изготовления свечей</span></label></li>
       </ul>
     </section>
 
@@ -316,30 +402,30 @@
 
       <h3>Совместные занятия и впечатления</h3>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-20"><span>совместный поход на квест</span></label></li>
-        <li><label><input type="checkbox" data-id="item-21"><span>билеты в театр (и подобное)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-22"><span>совместный тур/поездка</span></label></li>
+        <li><label><input type="checkbox" data-id="item-20"><span class="item-text">совместный поход на квест</span></label></li>
+        <li><label><input type="checkbox" data-id="item-21"><span class="item-text">билеты в театр (и подобное)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-22"><span class="item-text">совместный тур/поездка</span></label></li>
       </ul>
 
       <h3>Техника</h3>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-23"><span>крутая брендовая мышка</span></label></li>
-        <li><label><input type="checkbox" data-id="item-24"><span>SSD M2 NVMe от 1 Тб</span></label></li>
-        <li><label><input type="checkbox" data-id="item-25"><span>очиститель воздуха без озонации</span></label></li>
+        <li><label><input type="checkbox" data-id="item-23"><span class="item-text">крутая брендовая мышка</span></label></li>
+        <li><label><input type="checkbox" data-id="item-24"><span class="item-text">SSD M2 NVMe от 1 Тб</span></label></li>
+        <li><label><input type="checkbox" data-id="item-25"><span class="item-text">очиститель воздуха без озонации</span></label></li>
       </ul>
 
       <h3>Декор, хобби и одежда</h3>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-26"><span>алмазная мозаика в рамке (не ИИшная умоляю)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-27"><span>витражная (стеклянная) мозаика</span></label></li>
-        <li><label><input type="checkbox" data-id="item-28"><span>необычная керамическая чашка / кружка ручной работы</span></label></li>
-        <li><label><input type="checkbox" data-id="item-29"><span>картина по номерам с крупными секторами (и то, чем её раскрашивать)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-30"><span>музыкальная шкатулка</span></label></li>
-        <li><label><input type="checkbox" data-id="item-31"><span>пазлы с рамкой (не ИИшные умоляю)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-32"><span>ловец солнца</span></label></li>
-        <li><label><input type="checkbox" data-id="item-33"><span>вязаные носки (лучше ручной работы)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-34"><span>вязаный свитер ручной работы 54-56р</span></label></li>
-        <li><label><input type="checkbox" data-id="item-35"><span>пижама</span></label></li>
+        <li><label><input type="checkbox" data-id="item-26"><span class="item-text">алмазная мозаика в рамке (не ИИшная умоляю)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-27"><span class="item-text">витражная (стеклянная) мозаика</span></label></li>
+        <li><label><input type="checkbox" data-id="item-28"><span class="item-text">необычная керамическая чашка / кружка ручной работы</span></label></li>
+        <li><label><input type="checkbox" data-id="item-29"><span class="item-text">картина по номерам с крупными секторами (и то, чем её раскрашивать)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-30"><span class="item-text">музыкальная шкатулка</span></label></li>
+        <li><label><input type="checkbox" data-id="item-31"><span class="item-text">пазлы с рамкой (не ИИшные умоляю)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-32"><span class="item-text">ловец солнца</span></label></li>
+        <li><label><input type="checkbox" data-id="item-33"><span class="item-text">вязаные носки (лучше ручной работы)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-34"><span class="item-text">вязаный свитер ручной работы 54-56р</span></label></li>
+        <li><label><input type="checkbox" data-id="item-35"><span class="item-text">пижама</span></label></li>
       </ul>
 
       <h3>Компьютерные игры</h3>
@@ -348,9 +434,9 @@
         Если не шаришь за компьютерные игры, лучше подари пополнение Steam!
       </div>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-36"><span><a href="https://store.steampowered.com/wishlist/id/sciv888/?sort=price&amp;exclude_prerelease=1&amp;st=17442843653953241938" target="_blank" rel="noopener noreferrer">Мой вишлист в Steam</a> (но там та ещё помойка из игр за которыми я просто слежу)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-37"><span>Hogwarts Legacy (пока недоступна в РФ)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-38"><span>Clair Obscur Expedition 33</span></label></li>
+        <li><label><input type="checkbox" data-id="item-36"><span class="item-text"><a href="https://store.steampowered.com/wishlist/id/sciv888/?sort=price&amp;exclude_prerelease=1&amp;st=17442843653953241938" target="_blank" rel="noopener noreferrer">Мой вишлист в Steam</a> (но там та ещё помойка из игр за которыми я просто слежу)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-37"><span class="item-text">Hogwarts Legacy (пока недоступна в РФ)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-38"><span class="item-text">Clair Obscur Expedition 33</span></label></li>
       </ul>
     </section>
 
@@ -358,23 +444,23 @@
       <h2>Крупные подарки на нескольких человек</h2>
       <p class="subtitle">Если есть с кем скинуться)</p>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-39"><span>виниловый проигрыватель</span></label></li>
-        <li><label><input type="checkbox" data-id="item-40"><span>робот-пылесос</span></label></li>
-        <li><label><input type="checkbox" data-id="item-41"><span>кофеварка встраиваемая</span></label></li>
-        <li><label><input type="checkbox" data-id="item-42"><span>синтезатор</span></label></li>
+        <li><label><input type="checkbox" data-id="item-39" data-multi="true"><span class="item-text">виниловый проигрыватель</span></label></li>
+        <li><label><input type="checkbox" data-id="item-40" data-multi="true"><span class="item-text">робот-пылесос</span></label></li>
+        <li><label><input type="checkbox" data-id="item-41" data-multi="true"><span class="item-text">кофеварка встраиваемая</span></label></li>
+        <li><label><input type="checkbox" data-id="item-42" data-multi="true"><span class="item-text">синтезатор</span></label></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Подарки своими руками</h2>
       <ul class="checklist">
-        <li><label><input type="checkbox" data-id="item-43"><span>капсула времени/письмо в будущее (любой формат, главное чтобы вы её собрали сами)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-44"><span>письмо от руки</span></label></li>
-        <li><label><input type="checkbox" data-id="item-45"><span>коробка памяти</span></label></li>
-        <li><label><input type="checkbox" data-id="item-46"><span>«банка помощи» (банка с записками-обещаниями услуг, посланиями и подобным)</span></label></li>
-        <li><label><input type="checkbox" data-id="item-47"><span>еда, приготовленная вами</span></label></li>
-        <li><label><input type="checkbox" data-id="item-48"><span>связанные вами вещи</span></label></li>
-        <li><label><input type="checkbox" data-id="item-49"><span>кастом футболка или лонгслив (с принтом, вышивкой или нашивками, которые ассоциируются со мной)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-43"><span class="item-text">капсула времени/письмо в будущее (любой формат, главное чтобы вы её собрали сами)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-44" data-multi="true"><span class="item-text">письмо от руки</span></label></li>
+        <li><label><input type="checkbox" data-id="item-45"><span class="item-text">коробка памяти</span></label></li>
+        <li><label><input type="checkbox" data-id="item-46"><span class="item-text">«банка помощи» (банка с записками-обещаниями услуг, посланиями и подобным)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-47" data-multi="true"><span class="item-text">еда, приготовленная вами</span></label></li>
+        <li><label><input type="checkbox" data-id="item-48"><span class="item-text">связанные вами вещи</span></label></li>
+        <li><label><input type="checkbox" data-id="item-49"><span class="item-text">кастом футболка или лонгслив (с принтом, вышивкой или нашивками, которые ассоциируются со мной)</span></label></li>
       </ul>
     </section>
 
@@ -446,27 +532,199 @@
 
   <script>
     (function () {
-      const storageKey = 'wishlist_checked_v1';
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      const checkboxes = document.querySelectorAll('input[type="checkbox"][data-id]');
+      // === НАСТРОЙКИ SUPABASE (вставьте свои значения после создания проекта) ===
+      const SUPABASE_URL = "https://bkrndravbioklufvsuml.supabase.co/rest/v1/";      // например: "https://xyzcompany.supabase.co"
+      const SUPABASE_ANON_KEY = "sb_publishable_QOjXJAaMED80D4ZX71b2ww_qBp8wHp_"; // например: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+      // =========================================================================
 
-      checkboxes.forEach((cb) => {
-        const id = cb.dataset.id;
-        if (saved[id]) {
-          cb.checked = true;
+      const params = new URLSearchParams(window.location.search);
+      const isGuestLink = params.has("guests") || window.location.hash === "#guests";
+      const bannerContainer = document.getElementById("mode-banner-container");
+
+      // Анонимный токен браузера гостя
+      let guestToken = localStorage.getItem("wishlist_guest_token");
+      if (!guestToken) {
+        guestToken = "g_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
+        localStorage.setItem("wishlist_guest_token", guestToken);
+      }
+
+      // Если открыта обычная ссылка (без ?guests) — режим именинника, спойлеры скрыты
+      if (!isGuestLink) {
+        const guestUrl = window.location.origin + window.location.pathname + "?guests";
+        bannerContainer.innerHTML = `
+          <div class="mode-banner">
+            <span><strong>Режим именинника:</strong> брони гостей скрыты, чтобы не портить сюрприз.</span>
+            <button type="button" class="btn-ghost" id="copy-guest-link">Скопировать ссылку для гостей</button>
+          </div>
+        `;
+        document.getElementById("copy-guest-link").addEventListener("click", (e) => {
+          navigator.clipboard.writeText(guestUrl).then(() => {
+            e.target.textContent = "Ссылка скопирована!";
+            setTimeout(() => (e.target.textContent = "Скопировать ссылку для гостей"), 2000);
+          });
+        });
+        return;
+      }
+
+      // Если открыта гостевая ссылка (?guests), сначала показываем защиту от случайного клика
+      const confirmedGuest = localStorage.getItem("wishlist_confirmed_guest") === "1";
+
+      function activateGuestMode() {
+        localStorage.setItem("wishlist_confirmed_guest", "1");
+        document.body.classList.remove("owner-mode");
+        bannerContainer.innerHTML = `
+          <div class="mode-banner guest-active">
+            <span><strong>Режим гостей:</strong> отметьте подарок, чтобы другие видели, что он занят. Именинник эти отметки не видит.</span>
+          </div>
+        `;
+        initSync();
+      }
+
+      if (confirmedGuest) {
+        activateGuestMode();
+      } else {
+        bannerContainer.innerHTML = `
+          <div class="mode-banner spoiler-guard">
+            <span>Вы открыли ссылку для гостей. Здесь видно, какие подарки уже забронированы. Если вы именинник — не нажимайте.</span>
+            <button type="button" class="btn" id="confirm-guest-btn">Я гость, показать брони</button>
+          </div>
+        `;
+        document.getElementById("confirm-guest-btn").addEventListener("click", activateGuestMode);
+      }
+
+      async function initSync() {
+        const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-id]'));
+        const hasBackend = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+        // Запасной локальный режим, если ключи Supabase ещё не вписаны
+        if (!hasBackend) {
+          const localSaved = JSON.parse(localStorage.getItem("wishlist_local_fallback") || "{}");
+          checkboxes.forEach((cb) => {
+            cb.classList.add("strike");
+            if (localSaved[cb.dataset.id]) cb.checked = true;
+            cb.addEventListener("change", () => {
+              localSaved[cb.dataset.id] = cb.checked;
+              localStorage.setItem("wishlist_local_fallback", JSON.stringify(localSaved));
+            });
+          });
+          return;
         }
-        cb.addEventListener('change', () => {
-          saved[id] = cb.checked;
-          localStorage.setItem(storageKey, JSON.stringify(saved));
-        });
-      });
 
-      document.getElementById('reset-checks').addEventListener('click', () => {
+        const headers = {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        };
+
+        function clearBadges(label) {
+          label.querySelectorAll(".badge").forEach((b) => b.remove());
+        }
+
+        function renderBookings(rows) {
+          const grouped = {};
+          rows.forEach((r) => {
+            if (!grouped[r.item_id]) grouped[r.item_id] = [];
+            grouped[r.item_id].push(r.guest_token);
+          });
+
+          checkboxes.forEach((cb) => {
+            const id = cb.dataset.id;
+            const isMulti = cb.dataset.multi === "true";
+            const label = cb.closest("label");
+            const tokens = grouped[id] || [];
+            const isMine = tokens.includes(guestToken);
+            const othersCount = tokens.filter((t) => t !== guestToken).length;
+
+            clearBadges(label);
+            label.classList.remove("is-locked");
+            cb.classList.remove("strike");
+            cb.disabled = false;
+
+            if (isMulti) {
+              cb.checked = isMine;
+              if (isMine && othersCount > 0) {
+                label.insertAdjacentHTML("beforeend", `<span class="badge mine">Вы выбрали (+ ещё ${othersCount})</span>`);
+              } else if (isMine) {
+                label.insertAdjacentHTML("beforeend", `<span class="badge mine">Вы выбрали</span>`);
+              } else if (othersCount > 0) {
+                label.insertAdjacentHTML("beforeend", `<span class="badge">Уже выбрали: ${othersCount}</span>`);
+              }
+            } else {
+              if (isMine) {
+                cb.checked = true;
+                cb.classList.add("strike");
+                label.insertAdjacentHTML("beforeend", `<span class="badge mine">Забронировано вами</span>`);
+              } else if (othersCount > 0) {
+                cb.checked = true;
+                cb.disabled = true;
+                cb.classList.add("strike");
+                label.classList.add("is-locked");
+                label.insertAdjacentHTML("beforeend", `<span class="badge">Уже занято</span>`);
+              } else {
+                cb.checked = false;
+              }
+            }
+          });
+        }
+
+        async function fetchBookings() {
+          try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/wishlist_bookings?select=item_id,guest_token`, { headers });
+            if (res.ok) {
+              const rows = await res.json();
+              renderBookings(rows);
+            }
+          } catch (err) {
+            console.error("Ошибка загрузки броней:", err);
+          }
+        }
+
         checkboxes.forEach((cb) => {
-          cb.checked = false;
+          cb.addEventListener("change", async () => {
+            const id = cb.dataset.id;
+            const isMulti = cb.dataset.multi === "true";
+            cb.disabled = true;
+
+            try {
+              if (cb.checked) {
+                // Проверяем перед бронью, не успел ли кто-то занять одиночный подарок
+                if (!isMulti) {
+                  const checkRes = await fetch(
+                    `${SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&select=guest_token`,
+                    { headers }
+                  );
+                  if (checkRes.ok) {
+                    const existing = await checkRes.json();
+                    if (existing.length > 0 && !existing.some((r) => r.guest_token === guestToken)) {
+                      alert("Кто-то из гостей только что забронировал этот подарок!");
+                      await fetchBookings();
+                      return;
+                    }
+                  }
+                }
+
+                await fetch(`${SUPABASE_URL}/rest/v1/wishlist_bookings`, {
+                  method: "POST",
+                  headers: { ...headers, Prefer: "return=minimal" },
+                  body: JSON.stringify({ item_id: id, guest_token: guestToken })
+                });
+              } else {
+                await fetch(
+                  `${SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&guest_token=eq.${encodeURIComponent(guestToken)}`,
+                  { method: "DELETE", headers }
+                );
+              }
+            } finally {
+              await fetchBookings();
+            }
+          });
         });
-        localStorage.removeItem(storageKey);
-      });
+
+        await fetchBookings();
+        // Периодическое обновление, чтобы гости видели чужие брони в реальном времени
+        setInterval(fetchBookings, 15000);
+        window.addEventListener("focus", fetchBookings);
+      }
     })();
   </script>
 </body>
