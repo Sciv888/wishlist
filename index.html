@@ -117,6 +117,17 @@
       color: var(--ok-text);
     }
 
+    .sync-error {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--anti-bg);
+      border: 1px solid var(--anti-border);
+      color: var(--anti-accent);
+      display: none;
+    }
+
     .btn {
       background: var(--accent);
       color: #ffffff;
@@ -358,6 +369,7 @@
       <p>+реп за красивую кастомную упаковку, хендмейд и т. п.</p>
       <p>Если вы очень крутые и креативно мыслите, можно дарить даже то, чего здесь нет :&gt;</p>
       <div id="mode-banner-container"></div>
+      <div id="sync-error-box" class="sync-error"></div>
     </header>
 
     <section class="card">
@@ -532,14 +544,29 @@
 
   <script>
     (function () {
-      // === НАСТРОЙКИ SUPABASE (вставьте свои значения после создания проекта) ===
-      const SUPABASE_URL = "https://bkrndravbioklufvsuml.supabase.co/rest/v1/";      // например: "https://xyzcompany.supabase.co"
-      const SUPABASE_ANON_KEY = "sb_publishable_QOjXJAaMED80D4ZX71b2ww_qBp8wHp_"; // например: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
-      // =========================================================================
+      // === НАСТРОЙКИ SUPABASE ===
+      const SUPABASE_URL = "https://bkrndravbioklufvsuml.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_QOjXJAaMED80D4ZX71b2ww_qBp8wHp_";
+      // ==========================
+
+      const CLEAN_SUPABASE_URL = SUPABASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const CLEAN_API_KEY = SUPABASE_ANON_KEY.trim();
 
       const params = new URLSearchParams(window.location.search);
       const isGuestLink = params.has("guests") || window.location.hash === "#guests";
       const bannerContainer = document.getElementById("mode-banner-container");
+      const errorBox = document.getElementById("sync-error-box");
+
+      function showSyncError(msg) {
+        if (!errorBox) return;
+        if (!msg) {
+          errorBox.style.display = "none";
+          errorBox.textContent = "";
+        } else {
+          errorBox.style.display = "block";
+          errorBox.textContent = msg;
+        }
+      }
 
       // Анонимный токен браузера гостя
       let guestToken = localStorage.getItem("wishlist_guest_token");
@@ -594,7 +621,7 @@
 
       async function initSync() {
         const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-id]'));
-        const hasBackend = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+        const hasBackend = Boolean(CLEAN_SUPABASE_URL && CLEAN_API_KEY);
 
         // Запасной локальный режим, если ключи Supabase ещё не вписаны
         if (!hasBackend) {
@@ -610,11 +637,14 @@
           return;
         }
 
+        // Новые ключи sb_publishable_... передаются только в apikey (не в Authorization: Bearer)
         const headers = {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: "Bearer " + SUPABASE_ANON_KEY,
+          apikey: CLEAN_API_KEY,
           "Content-Type": "application/json"
         };
+        if (CLEAN_API_KEY.startsWith("eyJ")) {
+          headers.Authorization = "Bearer " + CLEAN_API_KEY;
+        }
 
         function clearBadges(label) {
           label.querySelectorAll(".badge").forEach((b) => b.remove());
@@ -669,12 +699,17 @@
 
         async function fetchBookings() {
           try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/wishlist_bookings?select=item_id,guest_token`, { headers });
-            if (res.ok) {
-              const rows = await res.json();
-              renderBookings(rows);
+            const res = await fetch(`${CLEAN_SUPABASE_URL}/rest/v1/wishlist_bookings?select=item_id,guest_token`, { headers });
+            if (!res.ok) {
+              const errText = await res.text();
+              showSyncError(`Ошибка загрузки броней (${res.status}): проверьте таблицу wishlist_bookings в Supabase. ${errText}`);
+              return;
             }
+            showSyncError("");
+            const rows = await res.json();
+            renderBookings(rows);
           } catch (err) {
+            showSyncError("Не удалось подключиться к базе данных. Проверьте интернет или доступность Supabase.");
             console.error("Ошибка загрузки броней:", err);
           }
         }
@@ -690,7 +725,7 @@
                 // Проверяем перед бронью, не успел ли кто-то занять одиночный подарок
                 if (!isMulti) {
                   const checkRes = await fetch(
-                    `${SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&select=guest_token`,
+                    `${CLEAN_SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&select=guest_token`,
                     { headers }
                   );
                   if (checkRes.ok) {
@@ -703,17 +738,34 @@
                   }
                 }
 
-                await fetch(`${SUPABASE_URL}/rest/v1/wishlist_bookings`, {
+                const postRes = await fetch(`${CLEAN_SUPABASE_URL}/rest/v1/wishlist_bookings`, {
                   method: "POST",
                   headers: { ...headers, Prefer: "return=minimal" },
                   body: JSON.stringify({ item_id: id, guest_token: guestToken })
                 });
+
+                if (!postRes.ok) {
+                  const errText = await postRes.text();
+                  showSyncError(`Не удалось сохранить выбор (${postRes.status}): ${errText}`);
+                } else {
+                  showSyncError("");
+                }
               } else {
-                await fetch(
-                  `${SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&guest_token=eq.${encodeURIComponent(guestToken)}`,
+                const delRes = await fetch(
+                  `${CLEAN_SUPABASE_URL}/rest/v1/wishlist_bookings?item_id=eq.${encodeURIComponent(id)}&guest_token=eq.${encodeURIComponent(guestToken)}`,
                   { method: "DELETE", headers }
                 );
+
+                if (!delRes.ok) {
+                  const errText = await delRes.text();
+                  showSyncError(`Не удалось снять выбор (${delRes.status}): ${errText}`);
+                } else {
+                  showSyncError("");
+                }
               }
+            } catch (err) {
+              showSyncError("Ошибка сети при сохранении выбора.");
+              console.error(err);
             } finally {
               await fetchBookings();
             }
