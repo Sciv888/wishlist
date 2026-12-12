@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой вишлист</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #e1e4e8;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --note-bg: #fffbeb;
+      --note-border: #f59e0b;
+      --note-text: #92400e;
+      --anti-bg: #fef2f2;
+      --anti-border: #fecaca;
+      --anti-accent: #dc2626;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --accent-soft: #1f2937;
+        --note-bg: #272012;
+        --note-border: #d97706;
+        --note-text: #fcd34d;
+        --anti-bg: #251517;
+        --anti-border: #5c2428;
+        --anti-accent: #f87171;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header.intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    header.intro h1 {
+      margin: 0 0 12px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header.intro p {
+      margin: 8px 0;
+      color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    button.reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button.reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    section.card.anti {
+      background: var(--anti-bg);
+      border-color: var(--anti-border);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    section.card.anti h2 {
+      color: var(--anti-accent);
+    }
+
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: none;
+    }
+
+    h2 + h3 {
+      margin-top: 8px;
+    }
+
+    .subtitle {
+      margin: -6px 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .callout {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      font-size: 0.95rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: var(--note-text);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    ul.checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.checklist li {
+      margin: 6px 0;
+    }
+
+    ul.checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    ul.checklist label:hover {
+      background-color: var(--accent-soft);
+    }
+
+    ul.checklist input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      border: 2px solid var(--muted);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    ul.checklist input[type="checkbox"]:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    ul.checklist input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 4px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    ul.checklist input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    ul.plain-list {
+      margin: 6px 0 14px;
+      padding-left: 22px;
+    }
+
+    ul.plain-list li {
+      margin: 5px 0;
+    }
+
+    .list-gap {
+      margin-top: 14px !important;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 14px 10px 48px;
+      }
+      header.intro,
+      section.card {
+        padding: 18px 16px;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="intro">
+      <h1>Мой вишлист</h1>
+      <p>+реп за красивую кастомную упаковку, хендмейд и т. п.</p>
+      <p>Если вы очень крутые и креативно мыслите, можно дарить даже то, чего здесь нет :&gt;</p>
+      <div class="toolbar">
+        <button type="button" class="reset-btn" id="reset-checks">Сбросить отметки</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Универсальное и беспроигрышное</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-1"><span>деньги</span></label></li>
+        <li><label><input type="checkbox" data-id="item-2"><span>сертификат Ozon</span></label></li>
+        <li><label><input type="checkbox" data-id="item-3"><span>пополнение Steam</span></label></li>
+        <li><label><input type="checkbox" data-id="item-4"><span>свечи (ароматические, формовые, эзотерические, кокосовые в скорлупе, в ракушке, наборы с кристаллами, авторские свечи ручной работы от локальных мастеров)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-5"><span>набор качественных мягких полотенец</span></label></li>
+        <li><label><input type="checkbox" data-id="item-6"><span>сертификат к стоматологу</span></label></li>
+        <li><label><input type="checkbox" data-id="item-7"><span>ДНК-тест (на происхождение и предрасположенности)</span></label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Конкретные хотелки</h2>
+
+      <h3>Техника и быт</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-8"><span>фотоаппарат мгновенной печати</span></label></li>
+        <li><label><input type="checkbox" data-id="item-9"><span>карманный фотопринтер (<em>Instax</em> или <em>Xiaomi Mi</em> на клейкой бумаге)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-10"><span>умный будильник с эффектом рассвета</span></label></li>
+        <li><label><input type="checkbox" data-id="item-11"><span>аэрогриль</span></label></li>
+        <li><label><input type="checkbox" data-id="item-12"><span>электромассажер (для шеи, ног, лица)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-13"><span>ирригатор</span></label></li>
+        <li><label><input type="checkbox" data-id="item-14"><span>кнопка с записью звукового эффекта</span></label></li>
+      </ul>
+
+      <h3>Хобби и коллекционка</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-15"><span>шарф Пуффендуй</span></label></li>
+        <li><label><input type="checkbox" data-id="item-16"><span>интерактивное иллюстрированное издание Гарри Поттера с оригами</span></label></li>
+        <li><label><input type="checkbox" data-id="item-17"><span>что-то из магазина "Синичкино гнездо", если вам пофиг на оверпрайс <a href="https://vk.com/market/product/kaltsifer-svetodiodny-nochnik-vysota-10-sm-203518930-7584568?ref_source=community_goods&amp;screen=market&amp;with_group_header=1" target="_blank" rel="noopener noreferrer">(пример)</a></span></label></li>
+        <li><label><input type="checkbox" data-id="item-18"><span>румбокс с куполом от пыли</span></label></li>
+        <li><label><input type="checkbox" data-id="item-19"><span>набор для изготовления свечей</span></label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Если ты точно знаешь, что делаешь (для крутых)</h2>
+
+      <h3>Совместные занятия и впечатления</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-20"><span>совместный поход на квест</span></label></li>
+        <li><label><input type="checkbox" data-id="item-21"><span>билеты в театр (и подобное)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-22"><span>совместный тур/поездка</span></label></li>
+      </ul>
+
+      <h3>Техника</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-23"><span>крутая брендовая мышка</span></label></li>
+        <li><label><input type="checkbox" data-id="item-24"><span>SSD M2 NVMe от 1 Тб</span></label></li>
+        <li><label><input type="checkbox" data-id="item-25"><span>очиститель воздуха без озонации</span></label></li>
+      </ul>
+
+      <h3>Декор, хобби и одежда</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-26"><span>алмазная мозаика в рамке (не ИИшная умоляю)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-27"><span>витражная (стеклянная) мозаика</span></label></li>
+        <li><label><input type="checkbox" data-id="item-28"><span>необычная керамическая чашка / кружка ручной работы</span></label></li>
+        <li><label><input type="checkbox" data-id="item-29"><span>картина по номерам с крупными секторами (и то, чем её раскрашивать)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-30"><span>музыкальная шкатулка</span></label></li>
+        <li><label><input type="checkbox" data-id="item-31"><span>пазлы с рамкой (не ИИшные умоляю)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-32"><span>ловец солнца</span></label></li>
+        <li><label><input type="checkbox" data-id="item-33"><span>вязаные носки (лучше ручной работы)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-34"><span>вязаный свитер ручной работы 54-56р</span></label></li>
+        <li><label><input type="checkbox" data-id="item-35"><span>пижама</span></label></li>
+      </ul>
+
+      <h3>Компьютерные игры</h3>
+      <div class="callout">
+        <span class="callout-title">Note</span>
+        Если не шаришь за компьютерные игры, лучше подари пополнение Steam!
+      </div>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-36"><span><a href="https://store.steampowered.com/wishlist/id/sciv888/?sort=price&amp;exclude_prerelease=1&amp;st=17442843653953241938" target="_blank" rel="noopener noreferrer">Мой вишлист в Steam</a> (но там та ещё помойка из игр за которыми я просто слежу)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-37"><span>Hogwarts Legacy (пока недоступна в РФ)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-38"><span>Clair Obscur Expedition 33</span></label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Крупные подарки на нескольких человек</h2>
+      <p class="subtitle">Если есть с кем скинуться)</p>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-39"><span>виниловый проигрыватель</span></label></li>
+        <li><label><input type="checkbox" data-id="item-40"><span>робот-пылесос</span></label></li>
+        <li><label><input type="checkbox" data-id="item-41"><span>кофеварка встраиваемая</span></label></li>
+        <li><label><input type="checkbox" data-id="item-42"><span>синтезатор</span></label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Подарки своими руками</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-id="item-43"><span>капсула времени/письмо в будущее (любой формат, главное чтобы вы её собрали сами)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-44"><span>письмо от руки</span></label></li>
+        <li><label><input type="checkbox" data-id="item-45"><span>коробка памяти</span></label></li>
+        <li><label><input type="checkbox" data-id="item-46"><span>«банка помощи» (банка с записками-обещаниями услуг, посланиями и подобным)</span></label></li>
+        <li><label><input type="checkbox" data-id="item-47"><span>еда, приготовленная вами</span></label></li>
+        <li><label><input type="checkbox" data-id="item-48"><span>связанные вами вещи</span></label></li>
+        <li><label><input type="checkbox" data-id="item-49"><span>кастом футболка или лонгслив (с принтом, вышивкой или нашивками, которые ассоциируются со мной)</span></label></li>
+      </ul>
+    </section>
+
+    <section class="card anti">
+      <h2>Анти-вишлист</h2>
+      <p class="subtitle">(лучше не дарить, если не указано выше)</p>
+
+      <h3>Одежда и аксессуары</h3>
+      <ul class="plain-list">
+        <li>почти любая одежда, не указанная выше</li>
+        <li>шопперы</li>
+        <li>украшения на тело кроме парных</li>
+        <li>часы</li>
+      </ul>
+
+      <h3>Техника</h3>
+      <ul class="plain-list">
+        <li>подставки для ноутбука</li>
+        <li>наушники</li>
+        <li>микрофоны</li>
+        <li>умные колонки</li>
+        <li>умные часы</li>
+        <li>умные весы</li>
+        <li>электронные книги</li>
+        <li>клавиатуры</li>
+        <li>коврики для мыши</li>
+      </ul>
+      <ul class="plain-list list-gap">
+        <li>вафельницы</li>
+        <li>хлебопечки</li>
+        <li>тостеры</li>
+        <li>блендеры</li>
+        <li>кофемолки</li>
+        <li>капучинаторы</li>
+        <li>мультиварки</li>
+        <li>фены</li>
+        <li>бритвы, триммеры</li>
+        <li>электрические зубные щетки</li>
+      </ul>
+
+      <h3>Дом и декор</h3>
+      <ul class="plain-list">
+        <li>кружки с принтом</li>
+        <li>посуда, бокалы, сервизы</li>
+        <li>подушки</li>
+        <li>пледы</li>
+        <li>покрывала</li>
+        <li>коврики</li>
+        <li>маски для сна</li>
+        <li>диффузоры, благовония</li>
+        <li>мыло</li>
+        <li>настольные лампы</li>
+        <li>зеркала</li>
+        <li>цветы</li>
+        <li>комнатные растения в горшках</li>
+      </ul>
+
+      <h3>Прочее</h3>
+      <ul class="plain-list">
+        <li>абонементы на спорт</li>
+        <li>Telegram Premium</li>
+        <li>настольные игры</li>
+        <li>книги</li>
+        <li>манга</li>
+        <li>алкоголь</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const storageKey = 'wishlist_checked_v1';
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      const checkboxes = document.querySelectorAll('input[type="checkbox"][data-id]');
+
+      checkboxes.forEach((cb) => {
+        const id = cb.dataset.id;
+        if (saved[id]) {
+          cb.checked = true;
+        }
+        cb.addEventListener('change', () => {
+          saved[id] = cb.checked;
+          localStorage.setItem(storageKey, JSON.stringify(saved));
+        });
+      });
+
+      document.getElementById('reset-checks').addEventListener('click', () => {
+        checkboxes.forEach((cb) => {
+          cb.checked = false;
+        });
+        localStorage.removeItem(storageKey);
+      });
+    })();
+  </script>
+</body>
+</html>
